@@ -53,7 +53,9 @@ function ensureLitMaterial(originalMaterial) {
   });
 }
 
-const MODEL_TARGET_SIZE = 2.0;
+// Model size inside its canvas. The camera sees ~2.5 units at distance 4; 1.8 leaves a
+// margin so the head never touches the canvas edge while it spins.
+const MODEL_TARGET_SIZE = 1.8;
 
 const loader = new GLTFLoader();
 loader.load(
@@ -75,7 +77,7 @@ loader.load(
 
     model.rotation.set(0, 0, 0);
     model.rotation.x = THREE.MathUtils.degToRad(ORIENTATION_CORRECTION_X_DEGREES);
-model.rotation.z = THREE.MathUtils.degToRad(ORIENTATION_CORRECTION_Z_DEGREES);
+    model.rotation.z = THREE.MathUtils.degToRad(ORIENTATION_CORRECTION_Z_DEGREES);
     model.updateMatrixWorld(true);
 
     const box = new THREE.Box3().setFromObject(model);

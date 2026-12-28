@@ -51,23 +51,46 @@
         translateZ(450px);
     }
 
-.banner .slider .item.item-3d {
-  position: absolute;
-  top: 62%;
-  left: 50%;
-  width: 320px;
-  height: 400px;
-  transform: translateX(-50%) translateZ(0);
-  transform-style: flat;
-  z-index: 5;
-  background: transparent;
-}
+    /* ── 3D MODEL (FIX) ──
+       The model sits in the middle of the rotating ring. Because the ring spins
+       with rotateY(0 -> 360deg), anything inside it would also spin: it looked
+       squished edge-on at 90deg and mirrored at 180deg. We counter-rotate the
+       item by the exact opposite angle on the same 40s timer (and cancel the
+       ring's -10deg tilt), so the canvas always faces the camera flat. */
+    .banner {
+      --hero-bottom: 64px;                       /* space under the text block */
+      --title-h: clamp(110px, 18vh, 150px);      /* dot board height */
+    }
 
-    .banner .slider.item-3d canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+    .banner .slider .item.item-3d {
+      /* The canvas is a square with padding around the head, so the spinning
+         model is never clipped at the canvas edges. The head itself only
+         fills about 70% of it. */
+      --model-h: clamp(300px, 78vh, 760px);
+      inset: auto;
+      height: var(--model-h);
+      width: var(--model-h);
+      left: 50%;
+      top: 41vh;        /* slider starts at 10vh, so the head centre sits ~51vh down the hero (raise = move up, lower = move down) */
+      transform: translate(-50%, -50%) rotateY(0deg) rotateX(10deg);
+      transform-style: flat;
+      z-index: 5;
+      background: transparent;
+      pointer-events: none;
+      animation: autoRunCounter 40s linear infinite;
+    }
+
+    @keyframes autoRunCounter {
+      from { transform: translate(-50%, -50%) rotateY(0deg)    rotateX(10deg); }
+      to   { transform: translate(-50%, -50%) rotateY(-360deg) rotateX(10deg); }
+    }
+
+    /* (the old selector was ".slider.item-3d canvas", which never matched) */
+    .banner .slider .item.item-3d canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
     .banner .slider .item img {
       width: 100%;
@@ -80,7 +103,7 @@
 
     .banner .content {
       position: absolute;
-      bottom: 8%;
+      bottom: var(--hero-bottom, 64px);
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
@@ -127,6 +150,36 @@
       margin-bottom: 2px;
     }
 
+    /* ── PIXI TITLE BOARD ── */
+    .title-board {
+      position: relative;
+      width: min(760px, 92vw);
+      height: var(--title-h, 150px);
+      margin: 0 auto 6px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: clamp(2.6rem, 9vw, 4.5rem);
+      line-height: var(--title-h, 150px);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      text-shadow: 0 0 20px rgba(255,239,0,0.6), 4px 4px 0 #000;
+    }
+    .title-board.pixi-ready { font-size: 0; text-shadow: none; }
+    .title-board canvas {
+      display: block;
+      filter: drop-shadow(0 0 10px rgba(255,239,0,0.45));
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ── Pulsing light source: the orange glow dims and swells in a loop ── */
     .banner::after {
       content: '';
       position: absolute;
@@ -135,7 +188,19 @@
       background: linear-gradient(to top, rgba(255,111,0,0.50) 0%, transparent 100%);
       pointer-events: none;
       z-index: 5;
+      transform-origin: bottom center;
+      animation: lightPulse 6s ease-in-out infinite;
     }
+
+    @keyframes lightPulse {
+      0%, 100% { opacity: 0.25; transform: scaleY(0.75); }
+      50%      { opacity: 1;    transform: scaleY(1.25); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .banner::after { animation: none; }
+    }
+
 
     /* Scroll cue */
     .scroll-cue {
@@ -190,6 +255,7 @@
 
     /* ── SECTIONS ── */
     section {
+      scroll-margin-top: var(--nav-height, 56px);
       max-width: 960px;
       margin: 0 auto;
       padding: 70px 24px;
@@ -389,6 +455,7 @@
     }
 
     .dot {
+      border: 0; padding: 0;
       width: 8px; height: 8px;
       border-radius: 50%;
       background: #444;
@@ -551,6 +618,8 @@
 }
 
 .content-dot {
+  border: 0;
+  padding: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;

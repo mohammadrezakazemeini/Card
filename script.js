@@ -1,94 +1,112 @@
-// ── Audio Configuration ──
+// ── Audio ──
+// Howler is loaded as a classic <script> before this module, so `Howl` is global.
+const makeSound = (src, volume) =>
+  (typeof Howl === 'undefined') ? null : new Howl({ src: [src], volume, preload: true });
 
 const sounds = {
-  slide: new Howl({ src: ['swipe.mp3'], volume: 0.5 }),
-  click: new Howl({ src: ['click.mp3'], volume: 0.4 }),
-  reveal: new Howl({ src: ['whoosh.mp3'], volume: 0.3 })
+  slide:  makeSound('swipe.mp3', 0.5),
+  click:  makeSound('click.mp3', 0.4),
+  reveal: makeSound('whoosh.mp3', 0.3)
 };
+const play = (name) => { try { sounds[name]?.play(); } catch (_) {} };
 
-// ── Slide Logic ──
-const track = document.getElementById('slidesTrack');
-const dotsContainer = document.getElementById('slideDots');
-const slides = track.querySelectorAll('.slide');
-let current = 0;
-let autoAdvanceTimer = null;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-slides.forEach((_, i) => {
-  const dot = document.createElement('div');
-  dot.className = 'dot' + (i === 0 ? ' active' : '');
-  dot.onclick = () => {
-    sounds.click.play();
-    goTo(i);
-    resetAutoAdvance();
-  };
-  dotsContainer.appendChild(dot);
-});
+// ── Sticky nav: measure its height so anchors never hide under it ──
+const nav = document.querySelector('nav');
+if (nav) {
+  const measureNav = () =>
+    document.documentElement.style.setProperty('--nav-height', nav.offsetHeight + 'px');
+  measureNav();
+  new ResizeObserver(measureNav).observe(nav);
+  nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => play('click')));
+}
 
-function goTo(index) {
-  current = (index + slides.length) % slides.length;
-  track.style.transform = 'translateX(-' + (current * 100) + '%)';
-  document.querySelectorAll('.dot').forEach((d, i) => {
-    d.classList.toggle('active', i === current);
+// ── Generic slider (used by Experience + What I Post) ──
+function setupSlider({ slides, dotsHost, previous, next, dotClass, track, video = false, onUser }) {
+  if (!slides.length || !dotsHost || !previous || !next) return null;
+  let active = 0;
+
+  const dots = slides.map((_, index) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = dotClass;
+    dot.setAttribute('aria-label', 'Go to slide ' + (index + 1));
+    dot.addEventListener('click', () => { play('click'); show(index); onUser?.(); });
+    dotsHost.append(dot);
+    return dot;
   });
+
+  function show(index) {
+    active = (index + slides.length) % slides.length;
+    if (track) track.style.transform = 'translateX(-' + active * 100 + '%)';
+    slides.forEach((slide, i) => {
+      const selected = i === active;
+      slide.classList.toggle('active', selected);
+      slide.setAttribute('aria-hidden', String(!selected));
+      slide.inert = !selected;
+      dots[i].classList.toggle('active', selected);
+      dots[i].setAttribute('aria-pressed', String(selected));
+      if (video) {
+        const clip = slide.querySelector('video');
+        if (!clip) return;
+        if (selected && !reducedMotion.matches) clip.play().catch(() => {});
+        else clip.pause();
+      }
+    });
+  }
+
+  previous.addEventListener('click', () => { play('slide'); show(active - 1); onUser?.(); });
+  next.addEventListener('click',     () => { play('slide'); show(active + 1); onUser?.(); });
+  reducedMotion.addEventListener('change', () => show(active));
+  show(0);
+
+  return { show, step: (d) => show(active + d) };
 }
 
-function changeSlide(dir) {
-  sounds.slide.play();
-  goTo(current + dir);
-  resetAutoAdvance();
+// ── Experience slides (auto-advances every 6s, silently) ──
+const experienceTrack = document.getElementById('slidesTrack');
+let autoTimer = null;
+const experience = setupSlider({
+  slides: Array.from(experienceTrack?.querySelectorAll('.slide') || []),
+  dotsHost: document.getElementById('slideDots'),
+  previous: document.getElementById('prevBtn'),
+  next: document.getElementById('nextBtn'),
+  dotClass: 'dot',
+  track: experienceTrack,
+  onUser: restartAuto
+});
+function restartAuto() {
+  clearInterval(autoTimer);
+  if (experience && !reducedMotion.matches) {
+    autoTimer = setInterval(() => experience.step(1), 6000);
+  }
 }
+restartAuto();
 
-function resetAutoAdvance() {
-  clearInterval(autoAdvanceTimer);
-  autoAdvanceTimer = setInterval(() => goTo(current + 1), 6000);
-}
-resetAutoAdvance();
-
-// ── Nav Sound Logic ──
-document.querySelectorAll('nav a').forEach(link => {
-  link.addEventListener('click', () => sounds.click.play());
+// ── What I Post (video slider) ──
+setupSlider({
+  slides: Array.from(document.querySelectorAll('.content-slide')),
+  dotsHost: document.getElementById('contentSlideDots'),
+  previous: document.getElementById('contentPrevious'),
+  next: document.getElementById('contentNext'),
+  dotClass: 'content-dot',
+  video: true
 });
 
-// ── Skill Bar Animation on Scroll ──
+// ── Skill bars fill when the section scrolls into view ──
 const bars = document.querySelectorAll('.skill-bar-fill');
-const widths = Array.from(bars).map(b => b.style.width);
-bars.forEach(b => b.style.width = '0');
-
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      sounds.reveal.play();
-      bars.forEach((b, i) => b.style.width = widths[i]);
-      observer.disconnect();
-    }
-  });
-}, { threshold: 0.3 });
+const barWidths = Array.from(bars).map((b) => b.style.width);
+bars.forEach((b) => { b.style.width = '0'; });
 
 const skillsSection = document.getElementById('skills');
-if (skillsSection) observer.observe(skillsSection);
-
-// ── Content Slider ──
-const contentSlides = document.querySelectorAll('.content-slide');
-const contentDotsContainer = document.getElementById('contentSlideDots');
-let contentCurrent = 0;
-
-contentSlides.forEach((_, i) => {
-  const dot = document.createElement('div');
-  dot.className = 'content-dot' + (i === 0 ? ' active' : '');
-  dot.onclick = () => goToContent(i);
-  contentDotsContainer.appendChild(dot);
-});
-
-function goToContent(index) {
-  contentSlides[contentCurrent].classList.remove('active');
-  contentCurrent = (index + contentSlides.length) % contentSlides.length;
-  contentSlides[contentCurrent].classList.add('active');
-  document.querySelectorAll('.content-dot').forEach((d, i) => {
-    d.classList.toggle('active', i === contentCurrent);
-  });
-}
-
-function changeContentSlide(dir) {
-  sounds.click.play();
-  goToContent(contentCurrent + dir);
+if (skillsSection && bars.length) {
+  const barObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      play('reveal');
+      bars.forEach((b, i) => { b.style.width = barWidths[i]; });
+      barObserver.disconnect();
+    }
+  }, { threshold: 0.3 });
+  barObserver.observe(skillsSection);
 }
