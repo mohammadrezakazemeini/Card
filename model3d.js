@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const ORIENTATION_CORRECTION_X_DEGREES = 0;
 const ORIENTATION_CORRECTION_Z_DEGREES = 0;
 const MODEL_PATH = 'inktober.glb';
@@ -58,6 +59,7 @@ function ensureLitMaterial(originalMaterial) {
 const MODEL_TARGET_SIZE = 1.8;
 
 const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
 loader.load(
   MODEL_PATH,
   (gltf) => {
@@ -66,6 +68,8 @@ loader.load(
     model.traverse((child) => {
       if (!child.isMesh) return;
 
+      // Drop the compressed (integer) normals so they are rebuilt at full precision.
+      child.geometry.deleteAttribute('normal');
       child.geometry.computeVertexNormals();
 
       if (Array.isArray(child.material)) {
@@ -112,9 +116,15 @@ const clock = new THREE.Clock();
 const ROTATION_SPEED_RADIANS_PER_SECOND = 0.6;
 const WORLD_UP_AXIS = new THREE.Vector3(0, 1, 0);
 
+// Skip rendering while the hero is scrolled out of view.
+let heroVisible = true;
+new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; })
+  .observe(document.querySelector('.banner'));
+
 function animate() {
   requestAnimationFrame(animate);
   const deltaSeconds = clock.getDelta();
+  if (!heroVisible) return;
   spinPivot.rotateOnWorldAxis(WORLD_UP_AXIS, ROTATION_SPEED_RADIANS_PER_SECOND * deltaSeconds);
   renderer.render(scene, camera);
 }

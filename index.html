@@ -4,24 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mr.K — Archive</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
+<button class="mute-btn" id="muteBtn" type="button" aria-label="Mute music" aria-pressed="false">
+  <i class="fa fa-volume-high"></i>
+</button>
 
   <!-- ══ HERO BANNER ══ -->
   <div class="banner">
     <div class="slider" style="--quantity: 10">
-      <div class="item" style="--position: 1"><img src="1021.png" alt="artwork 1"></div>
-      <div class="item" style="--position: 2"><img src="1022.png" alt="artwork 2"></div>
-      <div class="item" style="--position: 3"><img src="1026.png" alt="artwork 3"></div>
-      <div class="item" style="--position: 4"><img src="1027.png" alt="artwork 4"></div>
-      <div class="item" style="--position: 5"><img src="1035.png" alt="artwork 5"></div>
-      <div class="item" style="--position: 6"><img src="1038.png" alt="artwork 6"></div>
-      <div class="item" style="--position: 7"><img src="1061.png" alt="artwork 7"></div>
-      <div class="item" style="--position: 8"><img src="1067.png" alt="artwork 8"></div>
-      <div class="item" style="--position: 9"><img src="1068.png" alt="artwork 9"></div>
-      <div class="item" style="--position: 10"><img src="1075.png" alt="artwork 10"></div>
+      <div class="item" style="--position: 1"><img src="1021.webp" decoding="async" alt="artwork 1"></div>
+      <div class="item" style="--position: 2"><img src="1022.webp" decoding="async" alt="artwork 2"></div>
+      <div class="item" style="--position: 3"><img src="1026.webp" decoding="async" alt="artwork 3"></div>
+      <div class="item" style="--position: 4"><img src="1027.webp" decoding="async" alt="artwork 4"></div>
+      <div class="item" style="--position: 5"><img src="1035.webp" decoding="async" alt="artwork 5"></div>
+      <div class="item" style="--position: 6"><img src="1038.webp" decoding="async" alt="artwork 6"></div>
+      <div class="item" style="--position: 7"><img src="1061.webp" decoding="async" alt="artwork 7"></div>
+      <div class="item" style="--position: 8"><img src="1067.webp" decoding="async" alt="artwork 8"></div>
+      <div class="item" style="--position: 9"><img src="1068.webp" decoding="async" alt="artwork 9"></div>
+      <div class="item" style="--position: 10"><img src="1075.webp" decoding="async" alt="artwork 10"></div>
       <div class="item item-3d" id="model3dItem">
         <canvas id="model3dCanvas"></canvas>
       </div>
@@ -210,7 +215,7 @@
     <div class="skills-grid" style="margin-top:20px;">
 
       <div class="skill-card" style="text-align:left;">
-        <img src="sketch.webp" alt="Sketch stage placeholder"
+        <img loading="lazy" decoding="async" src="sketch.webp" alt="Sketch stage placeholder"
              style="width:100%;border-radius:10px;margin-bottom:12px;object-fit:cover;aspect-ratio:1/1;">
         <h4><i class="fa fa-pencil"></i> Sketch</h4>
         <p>Rough sketch, loose linework and pose exploration.</p>
@@ -218,7 +223,7 @@
       </div>
 
       <div class="skill-card" style="text-align:left;">
-        <img src="B&W.webp" alt="Lineart stage placeholder"
+        <img loading="lazy" decoding="async" src="B&W.webp" alt="Lineart stage placeholder"
              style="width:100%;border-radius:10px;margin-bottom:12px;object-fit:cover;aspect-ratio:1/1;">
         <h4><i class="fa fa-pen-nib"></i> Black and White / Grayscale</h4>
         <p>Rough idea for lighting position and rendering importance.</p>
@@ -226,7 +231,7 @@
       </div>
 
       <div class="skill-card" style="text-align:left;">
-        <img src="Colored.webp" alt="Flat color stage placeholder"
+        <img loading="lazy" decoding="async" src="Colored.webp" alt="Flat color stage placeholder"
              style="width:100%;border-radius:10px;margin-bottom:12px;object-fit:cover;aspect-ratio:1/1;">
         <h4><i class="fa fa-palette"></i> Flat Color</h4>
         <p>Grayscale covered with flat colors.</p>
@@ -234,7 +239,7 @@
       </div>
 
       <div class="skill-card" style="text-align:left;">
-        <img src="1000.webp" alt="Full render stage placeholder"
+        <img loading="lazy" decoding="async" src="1000.webp" alt="Full render stage placeholder"
              style="width:100%;border-radius:10px;margin-bottom:12px;object-fit:cover;aspect-ratio:1/1;">
         <h4><i class="fa fa-wand-magic-sparkles"></i> Full Render</h4>
         <p>Complete piece with additional shading, lighting, and rendered details.</p>
@@ -337,8 +342,10 @@
   <footer>© Mr.K — Portfolio/Archive · All artwork belongs to their respective creator</footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
-  <!-- PixiJS (classic script, exposes global PIXI; must load before titleboard.js) -->
+  <!-- Restore once titleboard.js has code:
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.2/pixi.min.js"></script>
+  <script type="module" src="titleboard.js"></script>
+  -->
   <script type="importmap">
   {
     "imports": {
@@ -349,7 +356,6 @@
   </script>
   <script type="module" src="script.js"></script>
   <script type="module" src="model3d.js"></script>
-  <script type="module" src="titleboard.js"></script>
 
 </body>
 </html>

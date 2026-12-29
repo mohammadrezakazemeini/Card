@@ -110,3 +110,49 @@ if (skillsSection && bars.length) {
   }, { threshold: 0.3 });
   barObserver.observe(skillsSection);
 }
+
+// ── Background music: the 7s loop ──
+// Browsers block audio until the visitor interacts, so it starts on the first tap, click or key press.
+// ── Background music: the 7s loop ──
+const BGM_VOLUME = 0.35;
+const BGM_GAP_MS = 100;   // ← space between loops (1000 = 1 second)
+const BGM_FADE_MS = 1500;  // ← length of the fade out (1000 = 1 second)
+
+const muteBtn = document.getElementById('muteBtn');
+
+if (typeof Howl !== 'undefined') {
+  let userMuted = false;
+  let started = false;
+
+  // loop is off so we can wait between repeats
+  const music = new Howl({ src: ['bgm.webm', 'bgm.mp3'], volume: BGM_VOLUME });
+  music.on('end', () => setTimeout(() => music.play(), BGM_GAP_MS));
+  music.on('play', (id) => {
+  music.volume(BGM_VOLUME, id);              // reset after the last fade
+  const fadeStart = music.duration() * 1000 - BGM_FADE_MS;
+  setTimeout(() => music.fade(BGM_VOLUME, 0, BGM_FADE_MS, id), Math.max(0, fadeStart));
+});
+
+  // Browsers block audio until the first tap, click or key press
+  const events = ['pointerdown', 'pointerup', 'keydown'];
+  function start() {
+    if (!started && !music.playing()) music.play();
+  }
+  events.forEach((e) => document.addEventListener(e, start));
+  music.on('play', () => {
+    started = true;
+    events.forEach((e) => document.removeEventListener(e, start));
+  });
+
+  // Mute if the visitor chose to, or if the tab is hidden
+  const applyMute = () => music.mute(userMuted || document.hidden);
+  document.addEventListener('visibilitychange', applyMute);
+
+  muteBtn?.addEventListener('click', () => {
+    userMuted = !userMuted;
+    applyMute();
+    muteBtn.setAttribute('aria-pressed', String(userMuted));
+    muteBtn.querySelector('i').className =
+      userMuted ? 'fa fa-volume-xmark' : 'fa fa-volume-high';
+  });
+}
